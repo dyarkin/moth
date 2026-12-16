@@ -8,6 +8,7 @@ export type ModuleTemplateRoles = Record<string, ModuleTemplateRole>;
 
 export type ModuleManifestTemplateConfig = {
   role?: ModuleTemplateRole;
+  enabledIf?: string;
 } & Record<string, unknown>;
 
 export type ModuleManifest = {
