@@ -114,7 +114,7 @@ function validateModuleManifestTemplateConfig({
 }): ModuleManifestTemplateConfig {
   if (!isPlainObject(templateConfig)) {
     throw new MothError({
-      message: `templates.${templatePath} in ${manifestPath} must be an object`,
+      message: `templates["${templatePath}"] in ${manifestPath} must be an object`,
     });
   }
 
@@ -126,7 +126,7 @@ function validateModuleManifestTemplateConfig({
   if (Object.hasOwn(templateConfig, 'role')) {
     if (role !== 'base' && role !== 'fragment') {
       throw new MothError({
-        message: `templates.${templatePath}.role in ${manifestPath} must be "base" or "fragment"`,
+        message: `templates["${templatePath}"].role in ${manifestPath} must be "base" or "fragment"`,
       });
     }
 
@@ -136,7 +136,7 @@ function validateModuleManifestTemplateConfig({
   if (Object.hasOwn(templateConfig, 'enabledIf')) {
     if (typeof enabledIf !== 'string' && typeof enabledIf !== 'boolean') {
       throw new MothError({
-        message: `templates.${templatePath}.enabledIf in ${manifestPath} must be a string or boolean`,
+        message: `templates["${templatePath}"].enabledIf in ${manifestPath} must be a string or boolean`,
       });
     }
 

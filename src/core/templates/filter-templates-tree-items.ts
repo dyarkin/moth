@@ -59,7 +59,7 @@ export function filterTemplatesTreeItems({
 
       if (templatesConfig[templatePath]?.role) {
         throw new MothError({
-          message: `templates.${templatePath} in manifest points to a directory, role is not allowed`,
+          message: `templates["${templatePath}"] in manifest points to a directory, role is not allowed`,
         });
       }
 
@@ -90,7 +90,7 @@ export function filterTemplatesTreeItems({
 
     if (!matchedTemplatePaths.has(templatePath) && !isInsideSkippedDir) {
       throw new MothError({
-        message: `templates.${templatePath} in manifest does not exist in ${moduleName}/templates`,
+        message: `templates["${templatePath}"] in manifest does not exist in ${moduleName}/templates`,
       });
     }
   }
@@ -115,7 +115,7 @@ function evaluateEnabledIf({
     return env.renderString(`{% if ${enabledIf} %}1{% endif %}`, varSet) !== '';
   } catch (error) {
     throw new MothError({
-      message: `Failed to evaluate enabledIf for templates.${templatePath} in ${moduleName}: ${(error as Error).message}`,
+      message: `Failed to evaluate enabledIf for templates["${templatePath}"] in ${moduleName}: ${(error as Error).message}`,
     });
   }
 }
