@@ -7,6 +7,7 @@ import { formatName, formatPath, printSuccess } from './output';
 type SyncCommandOptions = {
   prepareOnly?: boolean;
   compile: boolean;
+  fullLog?: boolean;
 };
 
 export function registerSyncCommand(program: Command): void {
@@ -15,6 +16,7 @@ export function registerSyncCommand(program: Command): void {
     .description('Sync compiled config files')
     .option('--prepare-only', 'Only prepare root .compiled directory')
     .option('--no-compile', 'Do not recompile modules before preparing')
+    .option('--full-log', 'Print full lists of affected links')
     .action(async (options: SyncCommandOptions) => {
       const { compiledDirPath, compiledModules } = await combineModulesCompiled(
         {
@@ -37,6 +39,9 @@ export function registerSyncCommand(program: Command): void {
         return;
       }
 
-      printApplyCompiledResult(await applyCompiled());
+      printApplyCompiledResult({
+        result: await applyCompiled(),
+        fullLog: options.fullLog,
+      });
     });
 }
