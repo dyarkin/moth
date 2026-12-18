@@ -31,7 +31,10 @@ export async function combineModulesCompiled({
   shouldCompile,
 }: {
   shouldCompile: boolean;
-}): Promise<string> {
+}): Promise<{
+  compiledDirPath: string;
+  compiledModules: { name: string; skippedPaths: string[] }[];
+}> {
   const modules = await listModules();
   const config = await readMothConfig();
 
@@ -40,9 +43,14 @@ export async function combineModulesCompiled({
     moduleRoots: config.moduleRoots,
   });
 
-  if (shouldCompile) {
-    await Promise.all(modules.map((moduleName) => compileModule(moduleName)));
-  }
+  const compiledModules = shouldCompile
+    ? await Promise.all(
+        modules.map(async (name) => ({
+          name,
+          skippedPaths: (await compileModule(name)).skippedPaths,
+        })),
+      )
+    : [];
 
   try {
     await removeMothPath(ROOT_COMPILED_DIR_NAME);
@@ -62,7 +70,10 @@ export async function combineModulesCompiled({
     throw e;
   }
 
-  return resolveMothPath(ROOT_COMPILED_DIR_NAME);
+  return {
+    compiledDirPath: resolveMothPath(ROOT_COMPILED_DIR_NAME),
+    compiledModules,
+  };
 }
 
 function assertAllModulesHaveRoots({
@@ -123,15 +134,6 @@ async function collectModuleCompiledFileContributions({
   const relativeTemplatePaths = await listCompiledFileRelativePaths({
     sourceDirPath,
   });
-  const compiledTemplatePaths = new Set(relativeTemplatePaths);
-
-  for (const templatePath of Object.keys(templateRoles)) {
-    if (!compiledTemplatePaths.has(templatePath)) {
-      throw new MothError({
-        message: `Template role references missing compiled file: ${moduleName}/${templatePath}`,
-      });
-    }
-  }
 
   const targetDirPath = resolveMothPath(
     ROOT_COMPILED_DIR_NAME,

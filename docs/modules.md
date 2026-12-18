@@ -41,7 +41,7 @@ Created layout:
 
 `snippets/` contains reusable template fragments.
 
-`manifest.yaml` contains module metadata. Currently it is used to configure template roles.
+`manifest.yaml` contains module metadata. Currently it is used to configure template roles and conditions.
 
 ## Generated Files
 

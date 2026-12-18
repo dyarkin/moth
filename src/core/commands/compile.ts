@@ -1,7 +1,14 @@
 import type { Command } from 'commander';
 import { compileModule, listModules } from '@core/modules';
 import { MothError } from '@shared/errors';
-import { formatName, formatPath, printKeyValue, printSuccess } from './output';
+import {
+  formatName,
+  formatPath,
+  printKeyValue,
+  printList,
+  printSection,
+  printSuccess,
+} from './output';
 
 type CompileCommandOptions = {
   all?: boolean;
@@ -28,7 +35,7 @@ export function registerCompileCommand(program: Command): void {
           const compiledModules = await Promise.all(
             modules.map(async (name) => ({
               name,
-              compiledDirPath: await compileModule(name),
+              ...(await compileModule(name)),
             })),
           );
 
@@ -38,6 +45,7 @@ export function registerCompileCommand(program: Command): void {
               label: 'Path',
               value: formatPath(compiledModule.compiledDirPath),
             });
+            printSkippedPaths(compiledModule.skippedPaths);
           }
           return;
         }
@@ -48,10 +56,21 @@ export function registerCompileCommand(program: Command): void {
           });
         }
 
-        const compiledDirPath = await compileModule(moduleName);
+        const { compiledDirPath, skippedPaths } =
+          await compileModule(moduleName);
 
         printSuccess(`Module compiled: ${formatName(moduleName)}`);
         printKeyValue({ label: 'Path', value: formatPath(compiledDirPath) });
+        printSkippedPaths(skippedPaths);
       },
     );
+}
+
+export function printSkippedPaths(skippedPaths: string[]): void {
+  if (skippedPaths.length === 0) {
+    return;
+  }
+
+  printSection('Skipped');
+  printList(skippedPaths.map(formatPath));
 }

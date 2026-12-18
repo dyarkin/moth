@@ -90,11 +90,14 @@ function validateModuleManifestTemplates({
   const validatedTemplates: Record<string, ModuleManifestTemplateConfig> = {};
 
   for (const [templatePath, templateConfig] of Object.entries(templates)) {
-    validatedTemplates[templatePath] = validateModuleManifestTemplateConfig({
-      templatePath,
-      templateConfig,
-      manifestPath,
-    });
+    const normalizedTemplatePath = templatePath.replace(/\/$/, '');
+
+    validatedTemplates[normalizedTemplatePath] =
+      validateModuleManifestTemplateConfig({
+        templatePath,
+        templateConfig,
+        manifestPath,
+      });
   }
 
   return validatedTemplates;
@@ -111,22 +114,34 @@ function validateModuleManifestTemplateConfig({
 }): ModuleManifestTemplateConfig {
   if (!isPlainObject(templateConfig)) {
     throw new MothError({
-      message: `templates.${templatePath} in ${manifestPath} must be an object`,
+      message: `templates["${templatePath}"] in ${manifestPath} must be an object`,
     });
   }
 
-  if (!Object.hasOwn(templateConfig, 'role')) {
-    return templateConfig;
+  const { role, enabledIf } = templateConfig;
+  const validatedTemplateConfig: ModuleManifestTemplateConfig = {
+    ...templateConfig,
+  };
+
+  if (Object.hasOwn(templateConfig, 'role')) {
+    if (role !== 'base' && role !== 'fragment') {
+      throw new MothError({
+        message: `templates["${templatePath}"].role in ${manifestPath} must be "base" or "fragment"`,
+      });
+    }
+
+    validatedTemplateConfig.role = role;
   }
 
-  if (templateConfig.role === 'base' || templateConfig.role === 'fragment') {
-    return {
-      ...templateConfig,
-      role: templateConfig.role,
-    };
+  if (Object.hasOwn(templateConfig, 'enabledIf')) {
+    if (typeof enabledIf !== 'string' && typeof enabledIf !== 'boolean') {
+      throw new MothError({
+        message: `templates["${templatePath}"].enabledIf in ${manifestPath} must be a string or boolean`,
+      });
+    }
+
+    validatedTemplateConfig.enabledIf = String(enabledIf);
   }
 
-  throw new MothError({
-    message: `templates.${templatePath}.role in ${manifestPath} must be "base" or "fragment"`,
-  });
+  return validatedTemplateConfig;
 }

@@ -150,3 +150,25 @@ templates:
 If another module contributes a base template to the same final target path, Moth writes the base first and appends fragments after it.
 
 If more than one base contribution targets the same file, Moth reports a conflict.
+
+## Conditional Templates
+
+You can skip a template based on module variables. Add `enabledIf` to its entry in `manifest.yaml`:
+
+```yaml
+templates:
+  .config/work.conf:
+    enabledIf: profile == "work"
+  .config/kitty/:
+    enabledIf: os == "macos" and gui
+```
+
+`enabledIf` takes the same expression you would write in `{% raw %}{% if ... %}{% endraw %}`. You can also set it to `true` or `false`. Undefined variables are falsy.
+
+If the expression is falsy, Moth does not compile the template. A key can point to a directory. The trailing `/` is optional. A disabled directory skips everything inside it, and entries for files inside it have no effect. If the directory condition is truthy, each file inside is checked on its own.
+
+`role` is not allowed on a directory key.
+
+Moth fails compilation if the expression is broken or if a key does not match anything in `templates/`.
+
+`moth compile` and `moth sync` print a `Skipped` list for each module that skipped something. If a skipped template was linked before, `moth sync` removes its link.
